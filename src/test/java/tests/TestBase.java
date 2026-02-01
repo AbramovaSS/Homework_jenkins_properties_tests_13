@@ -1,0 +1,54 @@
+package tests;
+
+import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.logevents.SelenideLogger;
+import helpers.Attach;
+import io.qameta.allure.selenide.AllureSelenide;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.openqa.selenium.remote.DesiredCapabilities;
+import pages.RegistrationPage;
+
+import java.util.Map;
+
+import static com.codeborne.selenide.Selenide.closeWebDriver;
+
+public class TestBase {
+
+    RegistrationPage registrationPage = new RegistrationPage();
+
+    @BeforeAll
+    static void testPrecondition() {
+        String baseUrl = System.getProperty("baseUrl", "https://demoqa.com");
+        String browser = System.getProperty("browser", "chrome");
+        String version = System.getProperty("version", "128");
+        String browserSize = System.getProperty("browserSize", "1920x1080");
+        String remoteUrl = System.getProperty("remoteUrl", null);
+        Configuration.baseUrl = baseUrl;
+        Configuration.browser = browser;
+        Configuration.browserVersion = version;
+        Configuration.browserSize = browserSize;
+
+        DesiredCapabilities capabilities = new DesiredCapabilities();
+        capabilities.setCapability("selenoid:options", Map.<String, Object>of(
+               "enableVNC", true,
+               "enableVideo", true
+        ));
+        Configuration.browserCapabilities = capabilities;
+        Configuration.remote = remoteUrl;
+    }
+    @BeforeEach
+    public void beforeEachTest() {
+        SelenideLogger.addListener("allure", new AllureSelenide());
+    }
+
+    @AfterEach
+    void addAttachments() {
+        Attach.screenshotAs("Last screenshot");
+        Attach.pageSource();
+        Attach.browserConsoleLogs();
+        Attach.addVideo();
+        closeWebDriver();
+    }
+}
